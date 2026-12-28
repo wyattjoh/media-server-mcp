@@ -71,6 +71,28 @@ const result = await parseTitle(
 console.log(result.parsedMovieInfo?.year, result.movie?.title);
 ```
 
+## Movie files
+
+```typescript
+import {
+  createRadarrConfig,
+  deleteMovieFile,
+  deleteMovieFiles,
+  getMovieFile,
+  getMovieFiles,
+} from "@wyattjoh/radarr";
+
+const config = createRadarrConfig("http://localhost", "your-api-key");
+
+const files = await getMovieFiles(config, { movieIds: [1] });
+const file = await getMovieFile(config, files[0].id);
+
+// Deletes remove the files from disk (or move them to the recycle bin).
+await deleteMovieFile(config, file.id);
+// All IDs in one call must belong to the same movie.
+await deleteMovieFiles(config, [2, 3]);
+```
+
 ## License
 
 MIT

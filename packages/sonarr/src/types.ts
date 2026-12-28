@@ -650,3 +650,61 @@ export interface SonarrRelease {
   episodeId?: number;
   episodeIds?: number[];
 }
+
+export interface SonarrFileQuality {
+  quality: {
+    id: number;
+    name?: string;
+    source: string;
+    resolution: number;
+  };
+  revision: {
+    version: number;
+    real: number;
+    isRepack: boolean;
+  };
+}
+
+export interface SonarrEpisodeFileMediaInfo {
+  id?: number;
+  audioBitrate: number;
+  audioChannels: number;
+  audioCodec?: string;
+  audioLanguages?: string;
+  audioStreamCount: number;
+  videoBitDepth: number;
+  videoBitrate: number;
+  videoCodec?: string;
+  videoFps: number;
+  videoDynamicRange?: string;
+  videoDynamicRangeType?: string;
+  resolution?: string;
+  runTime?: string;
+  scanType?: string;
+  subtitles?: string;
+}
+
+export interface SonarrEpisodeFile {
+  id: number;
+  seriesId: number;
+  seasonNumber: number;
+  relativePath?: string;
+  path?: string;
+  size: number;
+  dateAdded: string;
+  sceneName?: string;
+  releaseGroup?: string;
+  languages?: Array<{ id: number; name?: string }>;
+  quality: SonarrFileQuality;
+  customFormats?: Array<{ id: number; name?: string }>;
+  customFormatScore: number;
+  indexerFlags?: number;
+  releaseType?:
+    | "unknown"
+    | "singleEpisode"
+    | "multiEpisode"
+    | "seasonPack"
+    | "multiSeasonPack";
+  mediaInfo?: SonarrEpisodeFileMediaInfo;
+  qualityCutoffNotMet: boolean;
+}

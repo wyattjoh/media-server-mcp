@@ -5,6 +5,7 @@ import type {
   RadarrHealth,
   RadarrHistoryRecord,
   RadarrMovie,
+  RadarrMovieFile,
   RadarrMovieFilters,
   RadarrMovieSortField,
   RadarrPaginatedApiResponse,
@@ -597,6 +598,64 @@ export function getCalendar(
     config,
     `/calendar${queryString ? `?${queryString}` : ""}`,
   );
+}
+
+// List movie files by movie IDs or by file IDs. The API requires one of the
+// two, and ignores the file IDs when movie IDs are given.
+export async function getMovieFiles(
+  config: RadarrConfig,
+  options: {
+    movieIds?: number[] | undefined;
+    movieFileIds?: number[] | undefined;
+  },
+): Promise<RadarrMovieFile[]> {
+  const params = new URLSearchParams();
+  if (options.movieIds?.length) {
+    for (const id of options.movieIds) params.append("movieId", String(id));
+  } else {
+    for (const id of options.movieFileIds ?? []) {
+      params.append("movieFileIds", String(id));
+    }
+  }
+  if (params.size === 0) {
+    throw new Error("movieIds or movieFileIds is required");
+  }
+
+  return await makeRequest<RadarrMovieFile[]>(config, `/moviefile?${params}`);
+}
+
+// Get a single movie file
+export function getMovieFile(
+  config: RadarrConfig,
+  id: number,
+): Promise<RadarrMovieFile> {
+  return makeRequest<RadarrMovieFile>(config, `/moviefile/${id}`);
+}
+
+// Delete a movie file from disk
+export async function deleteMovieFile(
+  config: RadarrConfig,
+  id: number,
+): Promise<void> {
+  await makeRequest<void>(config, `/moviefile/${id}`, {
+    method: "DELETE",
+  });
+}
+
+// Delete several movie files from disk. All IDs must belong to the same
+// movie: Radarr resolves every file against the first file's movie folder.
+export async function deleteMovieFiles(
+  config: RadarrConfig,
+  movieFileIds: number[],
+): Promise<void> {
+  if (movieFileIds.length === 0) {
+    throw new Error("At least one movie file ID is required");
+  }
+
+  await makeRequest<void>(config, "/moviefile/bulk", {
+    method: "DELETE",
+    body: JSON.stringify({ movieFileIds }),
+  });
 }
 
 // Delete a queue item

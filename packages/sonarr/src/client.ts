@@ -3,6 +3,7 @@ import type {
   SonarrAddSeriesOptions,
   SonarrCalendarItem,
   SonarrEpisode,
+  SonarrEpisodeFile,
   SonarrHealth,
   SonarrHistoryRecord,
   SonarrPaginatedApiResponse,
@@ -709,6 +710,67 @@ export async function grabRelease(
   await makeRequest<void>(config, "/release", {
     method: "POST",
     body: JSON.stringify({ guid, indexerId }),
+  });
+}
+
+// List episode files by series ID or by file IDs. The API requires one of the
+// two, and ignores the file IDs when a series ID is given.
+export async function getEpisodeFiles(
+  config: SonarrConfig,
+  options: {
+    seriesId?: number | undefined;
+    episodeFileIds?: number[] | undefined;
+  },
+): Promise<SonarrEpisodeFile[]> {
+  const params = new URLSearchParams();
+  if (options.seriesId !== undefined) {
+    params.append("seriesId", String(options.seriesId));
+  } else {
+    for (const id of options.episodeFileIds ?? []) {
+      params.append("episodeFileIds", String(id));
+    }
+  }
+  if (params.size === 0) {
+    throw new Error("seriesId or episodeFileIds is required");
+  }
+
+  return await makeRequest<SonarrEpisodeFile[]>(
+    config,
+    `/episodefile?${params}`,
+  );
+}
+
+// Get a single episode file
+export function getEpisodeFile(
+  config: SonarrConfig,
+  id: number,
+): Promise<SonarrEpisodeFile> {
+  return makeRequest<SonarrEpisodeFile>(config, `/episodefile/${id}`);
+}
+
+// Delete an episode file from disk
+export async function deleteEpisodeFile(
+  config: SonarrConfig,
+  id: number,
+): Promise<void> {
+  await makeRequest<void>(config, `/episodefile/${id}`, {
+    method: "DELETE",
+  });
+}
+
+// Delete several episode files from disk. All IDs must belong to the same
+// series: Sonarr resolves every file against the first file's series folder.
+export async function deleteEpisodeFiles(
+  config: SonarrConfig,
+  episodeFileIds: number[],
+): Promise<void> {
+  if (episodeFileIds.length === 0) {
+    throw new Error("At least one episode file ID is required");
+  }
+
+  await makeRequest<void>(config, "/episodefile/bulk", {
+    method: "DELETE",
+    body: JSON.stringify({ episodeFileIds }),
   });
 }
 

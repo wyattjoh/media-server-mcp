@@ -22,7 +22,7 @@ This is a monorepo containing the following packages:
 - **Sonarr Integration**: Search, add, manage, and monitor TV series
 - **Plex Integration**: Browse libraries, search content, and manage Plex media server
 - **TMDB Integration**: Advanced movie/TV discovery, external ID lookup, and comprehensive metadata
-- **Tool Configuration System**: Reduce tool clutter with native profiles (18-70 tools), branch-based filtering, or the 3-tool Code Mode discovery facade
+- **Tool Configuration System**: Reduce tool clutter with native profiles (19-112 tools), branch-based filtering, or the 3-tool Code Mode discovery facade
 - **MCP Resources**: Expose service configs and dynamic data (movies, series, collections, genres) as readable resources
 - **MCP Prompts**: Built-in prompts for common workflows (add-movie, add-series, library-report, recommendations)
 - **Flexible Service Configuration**: Each service is optional - configure any combination
@@ -300,11 +300,11 @@ Tools are organized into **6 logical branches**:
 
 | Branch                    | Description                                  | Tool Count | Purpose                        |
 | ------------------------- | -------------------------------------------- | ---------- | ------------------------------ |
-| **`discovery-add`**       | Core discovery and adding functionality      | 18 tools   | Finding and adding new content |
-| **`library-management`**  | Managing existing content                    | 11 tools   | Organizing your library        |
-| **`system-maintenance`**  | Health checks and maintenance                | 10 tools   | System administration          |
-| **`download-management`** | Queue and download operations                | 7 tools    | Download monitoring            |
-| **`metadata-enrichment`** | Advanced TMDB research features              | 16 tools   | Deep content research          |
+| **`discovery-add`**       | Core discovery and adding functionality      | 19 tools   | Finding and adding new content |
+| **`library-management`**  | Managing existing content                    | 29 tools   | Organizing your library        |
+| **`system-maintenance`**  | Health checks and maintenance                | 12 tools   | System administration          |
+| **`download-management`** | Queue and download operations                | 28 tools   | Download monitoring            |
+| **`metadata-enrichment`** | Advanced TMDB research features              | 17 tools   | Deep content research          |
 | **`advanced-search`**     | External ID lookups and specialized searches | 7 tools    | Power user features            |
 
 ### Predefined Profiles
@@ -314,12 +314,12 @@ Choose from **7 predefined profiles** that combine tool branches or expose progr
 | Profile                 | Branches Included                      | Total Tools | Best For                                        |
 | ----------------------- | -------------------------------------- | ----------- | ----------------------------------------------- |
 | **`codemode`**          | Progressive discovery facade           | 3 tools     | Models that discover configured tools on demand |
-| **`default`** (default) | `discovery-add`                        | 18 tools    | Most users - essential discovery and adding     |
-| **`minimal`**           | `discovery-add`                        | 18 tools    | Same as default                                 |
-| **`curator`**           | `discovery-add` + `library-management` | 29 tools    | Managing existing content                       |
-| **`maintainer`**        | `curator` + `system-maintenance`       | 39 tools    | System administrators                           |
-| **`power-user`**        | All except `advanced-search`           | 63 tools    | Advanced users                                  |
-| **`full`**              | All branches                           | 70 tools    | Complete functionality                          |
+| **`default`** (default) | `discovery-add`                        | 19 tools    | Most users - essential discovery and adding     |
+| **`minimal`**           | `discovery-add`                        | 19 tools    | Same as default                                 |
+| **`curator`**           | `discovery-add` + `library-management` | 48 tools    | Managing existing content                       |
+| **`maintainer`**        | `curator` + `system-maintenance`       | 60 tools    | System administrators                           |
+| **`power-user`**        | All except `advanced-search`           | 105 tools   | Advanced users                                  |
+| **`full`**              | All branches                           | 112 tools   | Complete functionality                          |
 
 ### Configuration Methods
 
@@ -379,7 +379,7 @@ For advanced configuration, create a JSON file and reference it with `TOOL_CONFI
 
 Settings are applied in this order (later settings override earlier ones):
 
-1. **Default Profile**: `discovery-add` tools only (18 tools)
+1. **Default Profile**: `discovery-add` tools only (19 tools)
 2. **JSON Configuration File**: Applied if `TOOL_CONFIG_PATH` is set
 3. **Environment Variables**: Override JSON settings
 4. **Custom Overrides**: `TOOL_EXCLUDE` and `TOOL_INCLUDE` applied last for native profiles
@@ -403,14 +403,14 @@ For routine Radarr or Sonarr decisions, read `config://radarr/summary` or `confi
 
 ```bash
 # No tool configuration needed - uses default profile
-# Result: 18 essential discovery and add tools
+# Result: 19 essential discovery and add tools
 ```
 
 #### Content Curator
 
 ```bash
 TOOL_PROFILE=curator
-# Result: 29 tools (discovery + library management)
+# Result: 48 tools (discovery + library management)
 ```
 
 #### System Administrator
@@ -418,15 +418,15 @@ TOOL_PROFILE=curator
 ```bash
 TOOL_PROFILE=maintainer
 TOOL_INCLUDE=radarr_disk_scan,sonarr_disk_scan
-# Result: 41 tools (maintainer profile + disk scanning)
+# Result: 60 tools (maintainer profile + disk scanning)
 ```
 
 #### Power User with Restrictions
 
 ```bash
 TOOL_PROFILE=power-user
-TOOL_EXCLUDE=radarr_delete_movie,sonarr_delete_series,sonarr_disk_scan
-# Result: 60 tools (power-user minus dangerous operations)
+TOOL_EXCLUDE=radarr_delete_movie,radarr_delete_movie_file,radarr_delete_movie_files,sonarr_delete_series,sonarr_delete_episode_file,sonarr_delete_episode_files,sonarr_disk_scan
+# Result: 98 tools (power-user minus dangerous operations)
 ```
 
 #### Discovery Only (TMDB + Search)
@@ -434,14 +434,14 @@ TOOL_EXCLUDE=radarr_delete_movie,sonarr_delete_series,sonarr_disk_scan
 ```bash
 TOOL_PROFILE=default
 TOOL_EXCLUDE=radarr_add_movie,sonarr_add_series
-# Result: 16 tools (discovery without adding capabilities)
+# Result: 17 tools (discovery without adding capabilities)
 ```
 
 #### Full Access
 
 ```bash
 TOOL_PROFILE=full
-# Result: 70 tools (all available functionality)
+# Result: 112 tools (all available functionality)
 ```
 
 ### Tool Configuration Debugging
@@ -469,6 +469,12 @@ This helps verify your configuration is working as expected.
 - `radarr_get_movies` - List all movies in your library (supports filtering by title, genres, year range, monitored status, file availability, quality profile, tags, minimum availability, and TMDB ID)
 - `radarr_get_movie` - Get details of a specific movie
 - `radarr_delete_movie` - Remove a movie from your library
+
+#### Movie Files
+
+- `radarr_get_movie_files` - List movie files by movie ID or file IDs
+- `radarr_delete_movie_file` - Delete a movie file from disk
+- `radarr_delete_movie_files` - Delete several files of one movie from disk
 
 #### Queue and Downloads
 
@@ -524,6 +530,12 @@ This helps verify your configuration is working as expected.
 - `sonarr_search_series_episodes` - Search for all episodes of a series
 - `sonarr_search_season` - Search for episodes of a specific season
 - `sonarr_search_episodes` - Search for specific episodes by IDs
+
+#### Episode Files
+
+- `sonarr_get_episode_files` - List episode files by series ID or file IDs
+- `sonarr_delete_episode_file` - Delete an episode file from disk
+- `sonarr_delete_episode_files` - Delete several files of one series from disk
 
 #### Queue and Downloads
 

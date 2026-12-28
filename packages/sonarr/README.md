@@ -75,6 +75,28 @@ const result = await parseTitle(
 console.log(result.parsedEpisodeInfo?.seasonNumber, result.series?.title);
 ```
 
+## Episode files
+
+```typescript
+import {
+  createSonarrConfig,
+  deleteEpisodeFile,
+  deleteEpisodeFiles,
+  getEpisodeFile,
+  getEpisodeFiles,
+} from "@wyattjoh/sonarr";
+
+const config = createSonarrConfig("http://localhost", "your-api-key");
+
+const files = await getEpisodeFiles(config, { seriesId: 1 });
+const file = await getEpisodeFile(config, files[0].id);
+
+// Deletes remove the files from disk (or move them to the recycle bin).
+await deleteEpisodeFile(config, file.id);
+// All IDs in one call must belong to the same series.
+await deleteEpisodeFiles(config, [2, 3]);
+```
+
 ## License
 
 MIT

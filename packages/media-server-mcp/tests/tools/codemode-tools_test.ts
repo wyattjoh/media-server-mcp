@@ -1545,7 +1545,7 @@ Deno.test("codemode catalog has an explicit reviewed contract for every native t
   };
   const catalog = createCodeModeCatalog(services);
 
-  assertEquals(catalog.length, 105);
+  assertEquals(catalog.length, 111);
   assertEquals(
     new Set(catalog.map((entry) => entry.name)).size,
     catalog.length,
@@ -1567,6 +1567,19 @@ Deno.test("codemode catalog has an explicit reviewed contract for every native t
       ?.policy,
     "mutation",
   );
+  for (
+    const name of [
+      "radarr_delete_movie_file",
+      "radarr_delete_movie_files",
+      "sonarr_delete_episode_file",
+      "sonarr_delete_episode_files",
+    ]
+  ) {
+    assertEquals(
+      catalog.find((entry) => entry.name === name)?.policy,
+      "mutation",
+    );
+  }
 });
 
 Deno.test("codemode execute orchestrates selected tools across services", async () => {

@@ -80,6 +80,13 @@ deno run --allow-all jsr:@wyattjoh/media-server-mcp --http
 deno run --allow-all jsr:@wyattjoh/media-server-mcp --sse --port 8080
 ```
 
+## Media File Tools
+
+- `radarr_get_movie_files`, `radarr_delete_movie_file`, `radarr_delete_movie_files`
+- `sonarr_get_episode_files`, `sonarr_delete_episode_file`, `sonarr_delete_episode_files`
+
+These belong to the `library-management` branch. The delete tools remove files from disk and are not executable in Code Mode.
+
 ## SSE Mode Endpoints
 
 When running in SSE mode, the following HTTP endpoints are available:

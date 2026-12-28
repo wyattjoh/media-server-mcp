@@ -214,6 +214,12 @@ Code Mode suppresses native tool advertisement without changing service resource
 - `radarr_get_movie`: Get details of a specific movie
 - `radarr_delete_movie`: Remove a movie from your library
 
+#### Movie Files
+
+- `radarr_get_movie_files`: List movie files by movie ID or file IDs
+- `radarr_delete_movie_file`: Delete a movie file from disk
+- `radarr_delete_movie_files`: Delete several files of one movie from disk
+
 #### Queue and Downloads
 
 - `radarr_get_queue`: View current download queue
@@ -268,6 +274,12 @@ Code Mode suppresses native tool advertisement without changing service resource
 - `sonarr_search_series_episodes`: Search for all episodes of a series
 - `sonarr_search_season`: Search for episodes of a specific season
 - `sonarr_search_episodes`: Search for specific episodes by IDs
+
+#### Episode Files
+
+- `sonarr_get_episode_files`: List episode files by series ID or file IDs
+- `sonarr_delete_episode_file`: Delete an episode file from disk
+- `sonarr_delete_episode_files`: Delete several files of one series from disk
 
 #### Queue and Downloads
 
