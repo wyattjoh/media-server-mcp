@@ -321,6 +321,7 @@ export async function shutdownCodeModeExecutions(): Promise<void> {
  * @param selectedTools Immutable native-tool authority for this execution.
  * @param callTool Dispatches an authorized native tool through MCP.
  * @param signal Cancels the execution when the owning MCP request is cancelled.
+ * @param executionTimeoutMs Wall-clock limit, overridden only by tests.
  * @returns The explicit JSON-compatible value returned by the function body.
  */
 export async function executeCodeMode(
@@ -330,6 +331,7 @@ export async function executeCodeMode(
   callTool: (name: string, args: unknown) => Promise<unknown> = () =>
     Promise.reject(new Error("Tool is not selected")),
   signal: AbortSignal | undefined = undefined,
+  executionTimeoutMs: number = CODEMODE_LIMITS.executionTimeoutMs,
 ): Promise<unknown> {
   if (encoder.encode(source).length > CODEMODE_LIMITS.sourceBytes) {
     throw limitError("source bytes");
@@ -495,7 +497,7 @@ export async function executeCodeMode(
     const timeout = new Promise<never>((_, reject) => {
       timeoutId = setTimeout(
         () => reject(new Error("Code Mode execution timed out")),
-        CODEMODE_LIMITS.executionTimeoutMs,
+        executionTimeoutMs,
       );
     });
     const cancellation = new Promise<never>((_, reject) => {

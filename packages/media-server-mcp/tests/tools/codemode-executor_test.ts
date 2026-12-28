@@ -4,9 +4,9 @@ import {
   createCodeModeFrameReader,
   drainBoundedStream,
   encodeCodeModeFrame,
-  executeCodeMode,
   getCodeModeRunnerLaunch,
 } from "../../src/tools/codemode-executor.ts";
+import { executeWithTestTimeout } from "./codemode-test-helpers.ts";
 
 const encoder = new TextEncoder();
 
@@ -230,7 +230,7 @@ Deno.test("invalid JSON-RPC shapes and extra terminal frames fail closed", async
   ];
   for (const value of hostileValues) {
     await assertRejects(
-      () => executeCodeMode(sourceWritingFrame(value), null),
+      () => executeWithTestTimeout(sourceWritingFrame(value), null),
       Error,
       "Code Mode runner protocol error",
     );
@@ -258,14 +258,14 @@ Deno.test("duplicate child request IDs fail closed", async () => {
     return null;
   `;
   await assertRejects(
-    () => executeCodeMode(source, null),
+    () => executeWithTestTimeout(source, null),
     Error,
     "Code Mode runner protocol error",
   );
 });
 
 Deno.test("hostile child output is isolated from later executions", async () => {
-  const corrupt = executeCodeMode(
+  const corrupt = executeWithTestTimeout(
     "await Deno.stdout.write(new Uint8Array([0, 0, 0, 0])); return null;",
     null,
   );
@@ -274,7 +274,7 @@ Deno.test("hostile child output is isolated from later executions", async () => 
     Error,
     "Code Mode runner protocol error",
   );
-  assertEquals(await executeCodeMode("return 42;", null), 42);
+  assertEquals(await executeWithTestTimeout("return 42;", null), 42);
 });
 
 Deno.test("forged child tool frames cannot exceed granted authority", async () => {
@@ -288,10 +288,12 @@ Deno.test("forged child tool frames cannot exceed granted authority", async () =
     new DataView(frame.buffer).setUint32(0, body.length, false);
     frame.set(body, 4);
     await Deno.stdout.write(frame);
+    // Stay alive until the host replies, or its write hits a closed pipe.
+    await Deno.stdin.read(new Uint8Array(1024));
     return null;
   `;
   assertEquals(
-    await executeCodeMode(source, null, [], () => {
+    await executeWithTestTimeout(source, null, [], () => {
       calls++;
       return Promise.resolve({});
     }),
@@ -322,7 +324,7 @@ Deno.test("codemode native result quota uses encoded UTF-8 boundaries", async ()
   ) {
     const value = payloadWithJsonBytes(target);
     assertEquals(
-      await executeCodeMode(
+      await executeWithTestTimeout(
         "const value = await tools.plex.getMetadata({ ratingKey: '1' }); return value.payload.length;",
         null,
         selected,
@@ -334,7 +336,7 @@ Deno.test("codemode native result quota uses encoded UTF-8 boundaries", async ()
 
   await assertRejects(
     () =>
-      executeCodeMode(
+      executeWithTestTimeout(
         "return await tools.plex.getMetadata({ ratingKey: '1' });",
         null,
         selected,
@@ -367,7 +369,7 @@ Deno.test("codemode cumulative native quota uses encoded UTF-8 boundaries", asyn
     const base = Math.floor(total / calls);
     const remainder = total - base * calls;
     assertEquals(
-      await executeCodeMode(source, { calls }, selected, () => {
+      await executeWithTestTimeout(source, { calls }, selected, () => {
         const target = base + (call++ < remainder ? 1 : 0);
         return Promise.resolve(payloadWithJsonBytes(target));
       }),
@@ -381,7 +383,7 @@ Deno.test("codemode cumulative native quota uses encoded UTF-8 boundaries", asyn
   const remainder = total - base * calls;
   await assertRejects(
     () =>
-      executeCodeMode(source, { calls }, selected, () => {
+      executeWithTestTimeout(source, { calls }, selected, () => {
         const target = base + (call++ < remainder ? 1 : 0);
         return Promise.resolve(payloadWithJsonBytes(target));
       }),
@@ -403,7 +405,7 @@ Deno.test("codemode final result quota uses encoded UTF-8 boundaries", async () 
   ) {
     const value = payloadWithJsonBytes(target);
     assertEquals(
-      await executeCodeMode(
+      await executeWithTestTimeout(
         "return await tools.plex.getMetadata({ ratingKey: '1' });",
         null,
         selected,
@@ -415,7 +417,7 @@ Deno.test("codemode final result quota uses encoded UTF-8 boundaries", async () 
 
   await assertRejects(
     () =>
-      executeCodeMode(
+      executeWithTestTimeout(
         "return await tools.plex.getMetadata({ ratingKey: '1' });",
         null,
         selected,
@@ -443,7 +445,7 @@ Deno.test("generated code has no filesystem, environment, process, or FFI author
     ]);
   `;
   assertEquals(
-    await executeCodeMode(source, null),
+    await executeWithTestTimeout(source, null),
     [true, true, true, true, true],
   );
 });
@@ -461,7 +463,7 @@ Deno.test("generated code has no public, local, configured-host, DNS, or metadat
     ]);
   `;
   assertEquals(
-    await executeCodeMode(source, null),
+    await executeWithTestTimeout(source, null),
     [true, true, true, true],
   );
 });
@@ -483,7 +485,7 @@ Deno.test("dynamic imports cannot acquire ambient authority", async () => {
       }),
     };
   `;
-  assertEquals(await executeCodeMode(source, null), {
+  assertEquals(await executeWithTestTimeout(source, null), {
     local: true,
     remote: true,
     npm: true,
@@ -499,7 +501,7 @@ Deno.test("dynamic imports cannot acquire ambient authority", async () => {
     ]
   ) {
     await assertRejects(
-      () => executeCodeMode(`${importSource} return null;`, null),
+      () => executeWithTestTimeout(`${importSource} return null;`, null),
       Error,
     );
   }
@@ -519,7 +521,7 @@ Deno.test("dynamic code, globals, WebAssembly, and workers cannot bypass authori
       worker: await denied(() => Promise.resolve(new Worker('data:text/javascript,postMessage(1)', { type: 'module' }))),
     };
   `;
-  assertEquals(await executeCodeMode(source, null), {
+  assertEquals(await executeWithTestTimeout(source, null), {
     evalRead: true,
     functionEnv: true,
     constructorRun: true,
@@ -531,7 +533,7 @@ Deno.test("dynamic code, globals, WebAssembly, and workers cannot bypass authori
 
 Deno.test("hostile logs and public errors remain bounded and sanitized", async () => {
   assertEquals(
-    await executeCodeMode(
+    await executeWithTestTimeout(
       `
         console.log('x'.repeat(${CODEMODE_LIMITS.logBytes * 4}));
         for (let i = 0; i < 1000; i++) console.error('ignored', i);
@@ -546,7 +548,7 @@ Deno.test("hostile logs and public errors remain bounded and sanitized", async (
   );
   await assertRejects(
     () =>
-      executeCodeMode(
+      executeWithTestTimeout(
         "throw new Error('secret=/repo/.env token=credential intermediate=private');",
         null,
       ),
@@ -557,14 +559,14 @@ Deno.test("hostile logs and public errors remain bounded and sanitized", async (
 
 Deno.test("fresh executions cannot observe prior generated state", async () => {
   assertEquals(
-    await executeCodeMode(
+    await executeWithTestTimeout(
       "globalThis.hostileState = { secret: input }; return 'stored';",
       "private",
     ),
     "stored",
   );
   assertEquals(
-    await executeCodeMode(
+    await executeWithTestTimeout(
       "return { state: globalThis.hostileState ?? null, input, tools: Object.keys(tools) };",
       null,
     ),

@@ -565,6 +565,7 @@ export function createCodeModeTools(
   server: McpServer,
   catalog: readonly CodeModeCatalogEntry[],
   config: Readonly<CodeModeServiceConfig>,
+  executionTimeoutMs?: number,
 ): void {
   server = withStrictInputSchemas(server);
   server.registerTool(
@@ -749,6 +750,8 @@ export function createCodeModeTools(
             facadePath: entry.facadePath,
           })),
           dispatcher.call,
+          undefined,
+          executionTimeoutMs,
         );
         return {
           content: [{ type: "text", text: JSON.stringify(result) }],
