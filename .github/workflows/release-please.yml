@@ -13,11 +13,23 @@ jobs:
       pull-requests: write
     outputs:
       releases_created: ${{ steps.release.outputs.releases_created }}
+      mcp_release_created: ${{ steps.release.outputs['packages/media-server-mcp--release_created'] }}
+      mcp_tag_name: ${{ steps.release.outputs['packages/media-server-mcp--tag_name'] }}
     steps:
       - uses: googleapis/release-please-action@v4
         id: release
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+
+  docker:
+    needs: release-please
+    if: ${{ needs.release-please.outputs.mcp_release_created == 'true' }}
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/docker.yml
+    with:
+      tag: ${{ needs.release-please.outputs.mcp_tag_name }}
 
   publish:
     needs: release-please
