@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.6.0](https://github.com/wyattjoh/media-server-mcp/compare/@wyattjoh/media-server-mcp-v2.5.0...@wyattjoh/media-server-mcp-v2.6.0) (2026-12-28)
+
+
+### Features
+
+* list and delete Radarr movie files and Sonarr episode files ([#23](https://github.com/wyattjoh/media-server-mcp/issues/23)) ([1dbd47a](https://github.com/wyattjoh/media-server-mcp/commit/1dbd47ad98c167766d1a66c4465c5633510ad3c0))
+
 ## [2.5.0](https://github.com/wyattjoh/media-server-mcp/compare/@wyattjoh/media-server-mcp-v2.4.0...@wyattjoh/media-server-mcp-v2.5.0) (2026-11-20)
 
 

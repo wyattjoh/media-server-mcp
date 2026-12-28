@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.3.0](https://github.com/wyattjoh/media-server-mcp/compare/@wyattjoh/radarr-v1.2.1...@wyattjoh/radarr-v1.3.0) (2026-12-28)
+
+
+### Features
+
+* add parseTitle to the radarr and sonarr clients ([#22](https://github.com/wyattjoh/media-server-mcp/issues/22)) ([a2f2495](https://github.com/wyattjoh/media-server-mcp/commit/a2f2495b61788171cdb86351fca6dce1a5d9cfaf))
+* list and delete Radarr movie files and Sonarr episode files ([#23](https://github.com/wyattjoh/media-server-mcp/issues/23)) ([1dbd47a](https://github.com/wyattjoh/media-server-mcp/commit/1dbd47ad98c167766d1a66c4465c5633510ad3c0))
+
+
+### Bug Fixes
+
+* send removeFromClient=false in Radarr and Sonarr queue deletes ([#25](https://github.com/wyattjoh/media-server-mcp/issues/25)) ([801dd5f](https://github.com/wyattjoh/media-server-mcp/commit/801dd5fbaf816f9b9f07628d8f0d6123f0793143))
+
 ## [1.2.1](https://github.com/wyattjoh/media-server-mcp/compare/@wyattjoh/radarr-v1.2.0...@wyattjoh/radarr-v1.2.1) (2026-08-12)
 
 
