@@ -53,6 +53,24 @@ await addMovie(config, {
 });
 ```
 
+## Parsing Release Titles
+
+`parseTitle` calls `GET /api/v3/parse`. `parsedMovieInfo` is absent when the
+title cannot be parsed, and `movie` is absent when no movie in your library
+matches. Pass a non-blank title: Radarr returns an empty response otherwise.
+
+```typescript
+import { createRadarrConfig, parseTitle } from "@wyattjoh/radarr";
+
+const config = createRadarrConfig("http://localhost:7878", "your-api-key");
+
+const result = await parseTitle(
+  config,
+  "Inception.2010.1080p.BluRay.x264-GROUP",
+);
+console.log(result.parsedMovieInfo?.year, result.movie?.title);
+```
+
 ## License
 
 MIT

@@ -56,6 +56,25 @@ await addSeries(config, {
 });
 ```
 
+## Parsing Release Titles
+
+`parseTitle` calls `GET /api/v3/parse`. `parsedEpisodeInfo` is absent when the
+title cannot be parsed, and `series` is absent when no series in your library
+matches. The optional third argument is a file path, which Sonarr parses instead
+of the title. Pass a non-blank title: Sonarr returns an empty response otherwise.
+
+```typescript
+import { createSonarrConfig, parseTitle } from "@wyattjoh/sonarr";
+
+const config = createSonarrConfig("http://localhost:8989", "your-api-key");
+
+const result = await parseTitle(
+  config,
+  "Breaking.Bad.S01E01.1080p.BluRay.x264-GROUP",
+);
+console.log(result.parsedEpisodeInfo?.seasonNumber, result.series?.title);
+```
+
 ## License
 
 MIT

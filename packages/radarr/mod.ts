@@ -10,6 +10,8 @@ export type {
   RadarrMovieSortField,
   RadarrMovieSortOptions,
   RadarrPaginatedApiResponse,
+  RadarrParsedMovieInfo,
+  RadarrParseResult,
   RadarrQualityProfile,
   RadarrQueueItem,
   RadarrQueueResponse,
