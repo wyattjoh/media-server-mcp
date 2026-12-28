@@ -515,3 +515,73 @@ export interface RadarrHistoryRecord {
   data: Record<string, string>;
   movie?: RadarrMovie;
 }
+
+export interface RadarrFileQuality {
+  quality: {
+    id: number;
+    name?: string;
+    source: string;
+    resolution: number;
+    modifier: string;
+  };
+  revision: {
+    version: number;
+    real: number;
+    isRepack: boolean;
+  };
+}
+
+export interface RadarrMovieFileMediaInfo {
+  id?: number;
+  audioBitrate: number;
+  audioChannels: number;
+  audioCodec?: string;
+  audioLanguages?: string;
+  audioStreamCount: number;
+  videoBitDepth: number;
+  videoBitrate: number;
+  videoCodec?: string;
+  videoFps: number;
+  videoDynamicRange?: string;
+  videoDynamicRangeType?: string;
+  resolution?: string;
+  runTime?: string;
+  scanType?: string;
+  subtitles?: string;
+  audioStreams?: Array<{
+    language?: string;
+    codec?: string;
+    profile?: string;
+    bitrate: number;
+    channels: number;
+    channelPositions?: string;
+    title?: string;
+  }>;
+  subtitleStreams?: Array<{
+    language?: string;
+    format?: string;
+    title?: string;
+    forced?: boolean;
+    hearingImpaired?: boolean;
+  }>;
+}
+
+export interface RadarrMovieFile {
+  id: number;
+  movieId: number;
+  relativePath?: string;
+  path?: string;
+  size: number;
+  dateAdded: string;
+  sceneName?: string;
+  releaseGroup?: string;
+  edition?: string;
+  languages?: Array<{ id: number; name?: string }>;
+  quality: RadarrFileQuality;
+  customFormats?: Array<{ id: number; name?: string }>;
+  customFormatScore?: number;
+  indexerFlags?: number;
+  mediaInfo?: RadarrMovieFileMediaInfo;
+  originalFilePath?: string;
+  qualityCutoffNotMet: boolean;
+}

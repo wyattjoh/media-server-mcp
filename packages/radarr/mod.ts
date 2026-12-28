@@ -3,9 +3,12 @@ export * from "./src/client.ts";
 export type {
   RadarrAddMovieOptions,
   RadarrCalendarMovie,
+  RadarrFileQuality,
   RadarrHealth,
   RadarrHistoryRecord,
   RadarrMovie,
+  RadarrMovieFile,
+  RadarrMovieFileMediaInfo,
   RadarrMovieFilters,
   RadarrMovieSortField,
   RadarrMovieSortOptions,

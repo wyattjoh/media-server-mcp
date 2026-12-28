@@ -58,6 +58,12 @@ const RadarrCalendarOutputSchema = z.object({
   data: z.array(RadarrMovieOutputSchema),
 }).catchall(z.unknown());
 
+const RadarrMovieFileListOutputSchema = z.object({
+  data: z.array(
+    z.object({ id: z.number(), movieId: z.number() }).catchall(z.unknown()),
+  ),
+}).catchall(z.unknown());
+
 export function createRadarrTools(
   server: McpServer,
   config: Readonly<RadarrConfig>,
@@ -187,6 +193,118 @@ export function createRadarrTools(
             type: "text",
             text: result.message,
           }],
+          structuredContent: result,
+        };
+      }),
+    );
+  }
+
+  if (isToolEnabled("radarr_get_movie_files")) {
+    server.registerTool(
+      "radarr_get_movie_files",
+      {
+        title: "List movie files in Radarr",
+        description:
+          "List movie files with their file IDs, paths, sizes and quality. Provide movieId or movieFileIds; movieFileIds is ignored when movieId is given.",
+        inputSchema: {
+          movieId: z.number().int().optional().describe(
+            "Movie ID in Radarr",
+          ),
+          movieFileIds: z.array(z.number().int()).min(1).optional().describe(
+            "Movie file IDs",
+          ),
+        },
+        outputSchema: RadarrMovieFileListOutputSchema,
+        annotations: { readOnlyHint: true, openWorldHint: false },
+      },
+      wrapToolHandler("radarr_get_movie_files", async (args) => {
+        const files = await radarrClient.getMovieFiles(config, {
+          movieIds: args.movieId === undefined ? undefined : [args.movieId],
+          movieFileIds: args.movieFileIds,
+        });
+        const result = { data: files };
+        return {
+          content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+          structuredContent: result,
+        };
+      }),
+    );
+  }
+
+  if (isToolEnabled("radarr_delete_movie_file")) {
+    server.registerTool(
+      "radarr_delete_movie_file",
+      {
+        title: "Delete a movie file from disk",
+        description:
+          "Delete a movie file. The file is removed from disk (or moved to the Radarr recycle bin if one is configured).",
+        inputSchema: {
+          id: z.number().int().describe(
+            "Movie file ID from radarr_get_movie_files",
+          ),
+        },
+        outputSchema: { message: z.string() },
+        annotations: { destructiveHint: true, openWorldHint: false },
+      },
+      wrapToolHandler("radarr_delete_movie_file", async (args) => {
+        await radarrClient.deleteMovieFile(config, args.id);
+        const result = {
+          message: `Movie file ${args.id} deleted successfully`,
+        };
+        return {
+          content: [{ type: "text", text: result.message }],
+          structuredContent: result,
+        };
+      }),
+    );
+  }
+
+  if (isToolEnabled("radarr_delete_movie_files")) {
+    server.registerTool(
+      "radarr_delete_movie_files",
+      {
+        title: "Delete multiple movie files from disk",
+        description:
+          "Delete several movie files at once. The files are removed from disk (or moved to the Radarr recycle bin if one is configured). All IDs must belong to the same movie; the call is refused and nothing is deleted if they do not or if any ID is not found.",
+        inputSchema: {
+          movieFileIds: z.array(z.number().int()).min(1).describe(
+            "Movie file IDs from radarr_get_movie_files, all from one movie",
+          ),
+        },
+        outputSchema: { message: z.string() },
+        annotations: { destructiveHint: true, openWorldHint: false },
+      },
+      wrapToolHandler("radarr_delete_movie_files", async (args) => {
+        // Upstream deletes every file against the first file's movie, so
+        // verify that all IDs share one before deleting anything.
+        const files = await radarrClient.getMovieFiles(config, {
+          movieFileIds: args.movieFileIds,
+        });
+        const foundIds = new Set(files.map((file) => file.id));
+        const missingIds = args.movieFileIds.filter((id) => !foundIds.has(id));
+        if (missingIds.length > 0) {
+          throw new Error(
+            `Nothing deleted: movie file IDs not found: ${
+              missingIds.join(", ")
+            }`,
+          );
+        }
+        const movieIds = [...new Set(files.map((file) => file.movieId))];
+        if (movieIds.length > 1) {
+          throw new Error(
+            `Nothing deleted: the movie files span more than one movie (movie IDs ${
+              movieIds.join(", ")
+            }). Delete each movie's files separately.`,
+          );
+        }
+
+        await radarrClient.deleteMovieFiles(config, args.movieFileIds);
+        const result = {
+          message:
+            `${args.movieFileIds.length} movie file(s) deleted successfully`,
+        };
+        return {
+          content: [{ type: "text", text: result.message }],
           structuredContent: result,
         };
       }),

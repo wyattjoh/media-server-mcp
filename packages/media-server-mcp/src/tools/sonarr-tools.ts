@@ -88,6 +88,12 @@ const SonarrHistoryListOutputSchema = z.object({
   data: z.array(SonarrHistoryOutputSchema),
 }).catchall(z.unknown());
 
+const SonarrEpisodeFileListOutputSchema = z.object({
+  data: z.array(
+    z.object({ id: z.number(), seriesId: z.number() }).catchall(z.unknown()),
+  ),
+}).catchall(z.unknown());
+
 export function createSonarrTools(
   server: McpServer,
   config: Readonly<SonarrConfig>,
@@ -272,6 +278,120 @@ export function createSonarrTools(
             type: "text",
             text: result.message,
           }],
+          structuredContent: result,
+        };
+      }),
+    );
+  }
+
+  if (isToolEnabled("sonarr_get_episode_files")) {
+    server.registerTool(
+      "sonarr_get_episode_files",
+      {
+        title: "List episode files in Sonarr",
+        description:
+          "List episode files with their file IDs, paths, sizes and quality. Provide seriesId or episodeFileIds; episodeFileIds is ignored when seriesId is given.",
+        inputSchema: {
+          seriesId: z.number().int().optional().describe(
+            "Series ID in Sonarr",
+          ),
+          episodeFileIds: z.array(z.number().int()).min(1).optional().describe(
+            "Episode file IDs",
+          ),
+        },
+        outputSchema: SonarrEpisodeFileListOutputSchema,
+        annotations: { readOnlyHint: true, openWorldHint: false },
+      },
+      wrapToolHandler("sonarr_get_episode_files", async (args) => {
+        const files = await sonarrClient.getEpisodeFiles(config, {
+          seriesId: args.seriesId,
+          episodeFileIds: args.episodeFileIds,
+        });
+        const result = { data: files };
+        return {
+          content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+          structuredContent: result,
+        };
+      }),
+    );
+  }
+
+  if (isToolEnabled("sonarr_delete_episode_file")) {
+    server.registerTool(
+      "sonarr_delete_episode_file",
+      {
+        title: "Delete an episode file from disk",
+        description:
+          "Delete an episode file. The file is removed from disk (or moved to the Sonarr recycle bin if one is configured).",
+        inputSchema: {
+          id: z.number().int().describe(
+            "Episode file ID from sonarr_get_episode_files",
+          ),
+        },
+        outputSchema: { message: z.string() },
+        annotations: { destructiveHint: true, openWorldHint: false },
+      },
+      wrapToolHandler("sonarr_delete_episode_file", async (args) => {
+        await sonarrClient.deleteEpisodeFile(config, args.id);
+        const result = {
+          message: `Episode file ${args.id} deleted successfully`,
+        };
+        return {
+          content: [{ type: "text", text: result.message }],
+          structuredContent: result,
+        };
+      }),
+    );
+  }
+
+  if (isToolEnabled("sonarr_delete_episode_files")) {
+    server.registerTool(
+      "sonarr_delete_episode_files",
+      {
+        title: "Delete multiple episode files from disk",
+        description:
+          "Delete several episode files at once. The files are removed from disk (or moved to the Sonarr recycle bin if one is configured). All IDs must belong to the same series; the call is refused and nothing is deleted if they do not or if any ID is not found.",
+        inputSchema: {
+          episodeFileIds: z.array(z.number().int()).min(1).describe(
+            "Episode file IDs from sonarr_get_episode_files, all from one series",
+          ),
+        },
+        outputSchema: { message: z.string() },
+        annotations: { destructiveHint: true, openWorldHint: false },
+      },
+      wrapToolHandler("sonarr_delete_episode_files", async (args) => {
+        // Upstream deletes every file against the first file's series, so
+        // verify that all IDs share one before deleting anything.
+        const files = await sonarrClient.getEpisodeFiles(config, {
+          episodeFileIds: args.episodeFileIds,
+        });
+        const foundIds = new Set(files.map((file) => file.id));
+        const missingIds = args.episodeFileIds.filter((id) =>
+          !foundIds.has(id)
+        );
+        if (missingIds.length > 0) {
+          throw new Error(
+            `Nothing deleted: episode file IDs not found: ${
+              missingIds.join(", ")
+            }`,
+          );
+        }
+        const seriesIds = [...new Set(files.map((file) => file.seriesId))];
+        if (seriesIds.length > 1) {
+          throw new Error(
+            `Nothing deleted: the episode files span more than one series (series IDs ${
+              seriesIds.join(", ")
+            }). Delete each series's files separately.`,
+          );
+        }
+
+        await sonarrClient.deleteEpisodeFiles(config, args.episodeFileIds);
+        const result = {
+          message:
+            `${args.episodeFileIds.length} episode file(s) deleted successfully`,
+        };
+        return {
+          content: [{ type: "text", text: result.message }],
           structuredContent: result,
         };
       }),
