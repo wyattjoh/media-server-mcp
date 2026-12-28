@@ -861,6 +861,6 @@ MIT License - see LICENSE.md file for details.
 ## Acknowledgments
 
 - Built on the [Model Context Protocol](https://modelcontextprotocol.io/)
-- Integrates with [Radarr](https://radarr.video/), [Sonarr](https://sonarr.tv/), and [TMDB](https://www.themoviedb.org/)
+- Integrates with [Radarr](https://radarr.video/), [Sonarr](https://sonarr.tv/), [TMDB](https://www.themoviedb.org/), and [Plex](https://www.plex.tv/)
 - Uses [The Movie Database API](https://developers.themoviedb.org/3) for comprehensive movie and TV metadata
 - Uses the Deno runtime for modern JavaScript/TypeScript execution
