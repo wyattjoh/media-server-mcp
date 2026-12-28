@@ -1,6 +1,6 @@
 # @wyattjoh/media-server-mcp
 
-The main Model Context Protocol (MCP) server that provides AI assistants with tools to manage Radarr, Sonarr, and access TMDB data.
+The main Model Context Protocol (MCP) server that provides AI assistants with tools to manage Radarr, Sonarr, and Plex media servers, and access TMDB data.
 
 ## Installation
 

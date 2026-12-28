@@ -291,7 +291,7 @@ async function main(): Promise<void> {
       .name("media-server-mcp")
       .version(deno.version)
       .description(
-        "Media Server MCP - Model Context Protocol server for Radarr, Sonarr, and TMDB",
+        "Media Server MCP - Model Context Protocol server for Radarr, Sonarr, TMDB, and Plex",
       )
       .option(
         "--sse",
