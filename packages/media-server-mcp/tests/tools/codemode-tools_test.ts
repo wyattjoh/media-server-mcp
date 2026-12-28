@@ -16,9 +16,12 @@ import { createMcpServerWithTools } from "../../src/server-factory.ts";
 import { createCodeModeCatalog } from "../../src/tools/codemode-tools.ts";
 import {
   CODEMODE_LIMITS,
-  executeCodeMode,
   shutdownCodeModeExecutions,
 } from "../../src/tools/codemode-executor.ts";
+import {
+  executeWithTestTimeout,
+  TEST_EXECUTION_TIMEOUT_MS,
+} from "./codemode-test-helpers.ts";
 import {
   createToolFilter,
   getEnabledTools,
@@ -34,8 +37,11 @@ const CODEMODE_TOOLS = [
 async function withClient(
   services: Parameters<typeof createMcpServerWithTools>[0],
   run: (client: Client) => Promise<void>,
+  options: Parameters<typeof createMcpServerWithTools>[1] = {
+    executionTimeoutMs: TEST_EXECUTION_TIMEOUT_MS,
+  },
 ): Promise<void> {
-  const server = createMcpServerWithTools(services);
+  const server = createMcpServerWithTools(services, options);
   const [clientTransport, serverTransport] = InMemoryTransport
     .createLinkedPair();
   await server.connect(serverTransport);
@@ -1142,7 +1148,7 @@ Deno.test("codemode execute returns JSON while isolating console output", async 
           selectedTools: [],
         },
       });
-      assertEquals(response.isError, undefined);
+      assertEquals(response.isError, undefined, JSON.stringify(response));
       assertEquals(response.structuredContent, {
         result: { total: 10, toolsFrozen: true },
       });
@@ -1183,7 +1189,7 @@ Deno.test("codemode execute orchestrates one selected read-only tool", async () 
             selectedTools: ["tmdb_search_movies"],
           },
         });
-        assertEquals(response.isError, undefined);
+        assertEquals(response.isError, undefined, JSON.stringify(response));
         assertEquals(response.structuredContent, { result: { count: 0 } });
         assertEquals(response.content, [{
           type: "text",
@@ -1334,6 +1340,7 @@ Deno.test("codemode execute rejects unauthorized and invalid native calls", asyn
             selectedTools: ["tmdb_search_movies"],
           },
         });
+        assertEquals(forged.isError, undefined, JSON.stringify(forged));
         assertEquals(forged.structuredContent, {
           result: {
             mutationRejected: true,
@@ -1369,6 +1376,7 @@ Deno.test("codemode native failures are catchable ToolExecutionError values", as
             selectedTools: ["tmdb_search_movies"],
           },
         });
+        assertEquals(response.isError, undefined, JSON.stringify(response));
         assertEquals(response.structuredContent, {
           result: {
             name: "ToolExecutionError",
@@ -1400,6 +1408,7 @@ Deno.test("codemode execute uses fresh subprocess state for every call", async (
             selectedTools: [],
           },
         });
+        assertEquals(response.isError, undefined, JSON.stringify(response));
         assertEquals(response.structuredContent, { result: 1 });
       }
     },
@@ -1495,6 +1504,7 @@ Deno.test("codemode execute kills an infinite-loop subprocess at its deadline", 
         "Code Mode request exceeds byte limit",
       );
     },
+    {}, // the real limit is what this test checks
   );
 });
 
@@ -1525,13 +1535,14 @@ Deno.test("corrupt child protocol is isolated from MCP and another execution", a
         JSON.stringify(corrupt.content),
         "Code Mode runner protocol error",
       );
+      assertEquals(healthy.isError, undefined, JSON.stringify(healthy));
       assertEquals(healthy.structuredContent, { result: 42 });
 
       const after = await client.callTool({
         name: "codemode_search",
         arguments: { query: "movie" },
       });
-      assertEquals(after.isError, undefined);
+      assertEquals(after.isError, undefined, JSON.stringify(after));
     },
   );
 });
@@ -1620,6 +1631,7 @@ Deno.test("codemode execute orchestrates selected tools across services", async 
             selectedTools: ["tmdb_search_movies", "plex_get_capabilities"],
           },
         });
+        assertEquals(response.isError, undefined, JSON.stringify(response));
         assertEquals(response.structuredContent, {
           result: { movieCount: 2, plexVersion: "1.43.0" },
         });
@@ -1708,6 +1720,11 @@ Deno.test("codemode execute projects bounded metadata-heavy cross-service result
             ],
           },
         });
+        assertEquals(
+          crossService.isError,
+          undefined,
+          JSON.stringify(crossService),
+        );
         assertEquals(crossService.structuredContent, {
           result: { radarr: 300, sonarr: 300, tmdb: 300, plex: 1 },
         });
@@ -1720,6 +1737,11 @@ Deno.test("codemode execute projects bounded metadata-heavy cross-service result
             selectedTools: ["plex_get_library_items"],
           },
         });
+        assertEquals(
+          plexProjection.isError,
+          undefined,
+          JSON.stringify(plexProjection),
+        );
         assertEquals(plexProjection.structuredContent, {
           result: Array.from({ length: 3 }, () => ({
             count: 600,
@@ -1735,10 +1757,31 @@ Deno.test("codemode execute projects bounded metadata-heavy cross-service result
   }
 });
 
+Deno.test("codemode server accepts a longer internal execution timeout", async () => {
+  await withClient(
+    {
+      tmdbConfig: createTMDBConfig("test-key"),
+      isToolEnabled: codemodeFilter(),
+      isCodeMode: true,
+    },
+    async (client) => {
+      const response = await client.callTool({
+        name: "codemode_execute",
+        arguments: {
+          source:
+            `const end = Date.now() + ${CODEMODE_LIMITS.executionTimeoutMs}; while (Date.now() < end) {} return "done";`,
+        },
+      });
+      assertEquals(response.isError, undefined, JSON.stringify(response));
+      assertEquals(response.structuredContent, { result: "done" });
+    },
+  );
+});
+
 Deno.test("codemode executor bounds parallel native calls", async () => {
   let running = 0;
   let maximum = 0;
-  const result = await executeCodeMode(
+  const result = await executeWithTestTimeout(
     "return await Promise.all(Array.from({ length: 8 }, () => tools.tmdb.searchMovies({ query: 'Arrival' })));",
     null,
     [{ name: "tmdb_search_movies", facadePath: "tools.tmdb.searchMovies" }],
@@ -1758,7 +1801,7 @@ Deno.test("codemode executor stops dispatch after a result quota breach", async 
   let calls = 0;
   await assertRejects(
     () =>
-      executeCodeMode(
+      executeWithTestTimeout(
         "return await Promise.all(Array.from({ length: 12 }, () => tools.tmdb.searchMovies({ query: 'Arrival' })));",
         null,
         [{
@@ -1780,7 +1823,7 @@ Deno.test("codemode executor stops dispatch after a result quota breach", async 
 
 Deno.test("codemode executor handles cancellation and shutdown idempotently", async () => {
   const controller = new AbortController();
-  const cancelled = executeCodeMode(
+  const cancelled = executeWithTestTimeout(
     "while (true) {}",
     null,
     [],
@@ -1794,7 +1837,7 @@ Deno.test("codemode executor handles cancellation and shutdown idempotently", as
     "Code Mode execution cancelled",
   );
 
-  const active = executeCodeMode("while (true) {}", null);
+  const active = executeWithTestTimeout("while (true) {}", null);
   const activeRejection = assertRejects(() => active, Error);
   await new Promise((resolve) => setTimeout(resolve, 20));
   await Promise.all([
@@ -1802,7 +1845,7 @@ Deno.test("codemode executor handles cancellation and shutdown idempotently", as
     shutdownCodeModeExecutions(),
   ]);
   await activeRejection;
-  assertEquals(await executeCodeMode("return 'clean';", null), "clean");
+  assertEquals(await executeWithTestTimeout("return 'clean';", null), "clean");
 });
 
 Deno.test("codemode catalog includes mutations as non-executable and ignores native overrides", async () => {

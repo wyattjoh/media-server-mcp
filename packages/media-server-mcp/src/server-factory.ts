@@ -37,6 +37,11 @@ export type McpServerConfig = ServiceConfig & {
   isCodeMode?: boolean;
 };
 
+/** In-process overrides for tests. The CLI never passes these. */
+type InternalServerOptions = {
+  executionTimeoutMs?: number;
+};
+
 function formatLimit(value: number): string {
   return value.toLocaleString("en-US");
 }
@@ -83,7 +88,10 @@ Fixed limits (measured as UTF-8 JSON bytes where applicable):
 /**
  * Creates an MCP server with tools, resources, and prompts for configured services.
  */
-export function createMcpServerWithTools(config: McpServerConfig): McpServer {
+export function createMcpServerWithTools(
+  config: McpServerConfig,
+  internalOptions: InternalServerOptions = {},
+): McpServer {
   const logger = getLogger(["media-server-mcp"]);
   logger.debug("Creating MCP server", {
     name: "media-server-mcp",
@@ -100,7 +108,13 @@ export function createMcpServerWithTools(config: McpServerConfig): McpServer {
     },
   );
 
-  setupTools(server, config, config.isToolEnabled, config.isCodeMode ?? false);
+  setupTools(
+    server,
+    config,
+    config.isToolEnabled,
+    config.isCodeMode ?? false,
+    internalOptions,
+  );
   logger.debug("Server created successfully");
   return server;
 }
@@ -110,12 +124,18 @@ function setupTools(
   config: Readonly<ServiceConfig>,
   isToolEnabled: (toolName: string) => boolean,
   isCodeMode: boolean,
+  internalOptions: InternalServerOptions,
 ): void {
   const logger = getLogger(["media-server-mcp", "tools"]);
   logger.debug("Setting up tools");
 
   if (isCodeMode) {
-    createCodeModeTools(server, createCodeModeCatalog(config), config);
+    createCodeModeTools(
+      server,
+      createCodeModeCatalog(config),
+      config,
+      internalOptions.executionTimeoutMs,
+    );
     createRuntimeResources(server, deno.version, config);
   }
   if (config.radarrConfig && !isCodeMode) {
