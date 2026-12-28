@@ -782,8 +782,10 @@ export async function deleteQueueItem(
   blocklist = false,
   skipRedownload = false,
 ): Promise<void> {
-  const params = new URLSearchParams();
-  if (removeFromClient) params.append("removeFromClient", "true");
+  // Sent even when false: the server defaults it to true.
+  const params = new URLSearchParams({
+    removeFromClient: String(removeFromClient),
+  });
   if (blocklist) params.append("blocklist", "true");
   if (skipRedownload) params.append("skipRedownload", "true");
 
