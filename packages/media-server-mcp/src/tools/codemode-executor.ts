@@ -6,7 +6,7 @@ import { getLogger } from "../logging.ts";
  * Increment this whenever search, describe, execute, policy, or fixed-limit
  * compatibility changes so deployed clients can detect contract drift.
  */
-export const CODEMODE_CONTRACT_REVISION = 4;
+export const CODEMODE_CONTRACT_REVISION = 5;
 
 /**
  * Fixed server-owned resource limits for Code Mode executions.
@@ -22,7 +22,7 @@ export const CODEMODE_LIMITS = {
   totalToolResultBytes: 2 * 1024 * 1024,
   logBytes: 8 * 1024,
   finalResultBytes: 128 * 1024,
-  executionTimeoutMs: 1_000,
+  executionTimeoutMs: 30_000,
   concurrentExecutions: 4,
 } as const;
 
