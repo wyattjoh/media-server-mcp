@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/wyattjoh/media-server-mcp/compare/@wyattjoh/tmdb-v1.1.0...@wyattjoh/tmdb-v1.1.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **tmdb:** send discover range filters under TMDB parameter names ([#33](https://github.com/wyattjoh/media-server-mcp/issues/33)) ([ff062b9](https://github.com/wyattjoh/media-server-mcp/commit/ff062b90128a2ed647e929c5966e032337f26500))
+
 ## [1.1.0](https://github.com/wyattjoh/media-server-mcp/compare/@wyattjoh/tmdb-v1.0.0...@wyattjoh/tmdb-v1.1.0) (2026-03-23)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.6.1](https://github.com/wyattjoh/media-server-mcp/compare/@wyattjoh/media-server-mcp-v2.6.0...@wyattjoh/media-server-mcp-v2.6.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* mention Plex in the CLI help and README descriptions ([#39](https://github.com/wyattjoh/media-server-mcp/issues/39)) ([1f62e12](https://github.com/wyattjoh/media-server-mcp/commit/1f62e12bafc36fce6e375751c58bd7b6b5bb26cd))
+
 ## [2.6.0](https://github.com/wyattjoh/media-server-mcp/compare/@wyattjoh/media-server-mcp-v2.5.0...@wyattjoh/media-server-mcp-v2.6.0) (2026-12-28)
 
 
