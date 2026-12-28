@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.1](https://github.com/wyattjoh/media-server-mcp/compare/@wyattjoh/radarr-v1.3.0...@wyattjoh/radarr-v1.3.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **radarr:** type movieFile as RadarrMovieFile ([#29](https://github.com/wyattjoh/media-server-mcp/issues/29)) ([05ab8aa](https://github.com/wyattjoh/media-server-mcp/commit/05ab8aade07c545dc8f26a42765b304e0ea03fce))
+
 ## [1.3.0](https://github.com/wyattjoh/media-server-mcp/compare/@wyattjoh/radarr-v1.2.1...@wyattjoh/radarr-v1.3.0) (2026-12-28)
 
 
