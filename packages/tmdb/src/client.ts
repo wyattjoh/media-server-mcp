@@ -197,19 +197,27 @@ export function getPopularMovies(
   );
 }
 
+// Options use "_gte"/"_lte" suffixes; TMDB expects ".gte"/".lte"
+function toDiscoverParams(
+  options: TMDBDiscoverMovieOptions | TMDBDiscoverTVOptions,
+): URLSearchParams {
+  const params = new URLSearchParams();
+
+  Object.entries(options).forEach(([key, value]) => {
+    if (value !== undefined) {
+      params.set(key.replace(/_(gte|lte)$/, ".$1"), value.toString());
+    }
+  });
+
+  return params;
+}
+
 // Discover movies with advanced filtering
 export function discoverMovies(
   config: TMDBConfig,
   options: TMDBDiscoverMovieOptions = {},
 ): Promise<TMDBDiscoverMovieResponse> {
-  const params = new URLSearchParams();
-
-  // Add all provided options to params
-  Object.entries(options).forEach(([key, value]) => {
-    if (value !== undefined) {
-      params.set(key, value.toString());
-    }
-  });
+  const params = toDiscoverParams(options);
 
   return makeRequest<TMDBDiscoverMovieResponse>(
     config,
@@ -222,14 +230,7 @@ export function discoverTV(
   config: TMDBConfig,
   options: TMDBDiscoverTVOptions = {},
 ): Promise<TMDBDiscoverTVResponse> {
-  const params = new URLSearchParams();
-
-  // Add all provided options to params
-  Object.entries(options).forEach(([key, value]) => {
-    if (value !== undefined) {
-      params.set(key, value.toString());
-    }
-  });
+  const params = toDiscoverParams(options);
 
   return makeRequest<TMDBDiscoverTVResponse>(
     config,

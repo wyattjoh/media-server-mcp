@@ -43,6 +43,7 @@ const movie = await getMovieDetails(config, 27205);
 const discoveries = await discoverMovies(config, {
   with_genres: "28,12", // Action, Adventure
   primary_release_year: 2023,
+  vote_average_gte: 7.0,
 });
 
 // Get trending content
