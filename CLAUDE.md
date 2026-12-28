@@ -75,13 +75,13 @@ This is a **Model Context Protocol (MCP) server** that provides AI assistants wi
 
 The codebase follows a **layered architecture**:
 
-1. **MCP Server Layer** (`packages/media-server-mcp/src/index.ts`): Main server that handles MCP protocol communication
+1. **MCP Server Layer** (`packages/media-server-mcp/src/server-factory.ts` and `src/transports/`): Builds the MCP server and handles MCP protocol communication; `src/index.ts` is the CLI entry point
 2. **Tool Layer** (`packages/media-server-mcp/src/tools/`): MCP tool definitions and handlers that bridge MCP and API clients
 3. **Resource Layer** (`packages/media-server-mcp/src/resources/`): MCP resources that expose service configs and dynamic data as readable URIs
 4. **Prompt Layer** (`packages/media-server-mcp/src/prompts/`): MCP prompts for common media management workflows
 5. **Client Packages** (`packages/{radarr,sonarr,tmdb,plex}/`): Standalone client libraries for each service
 6. **Type Definitions**: Each package contains its own TypeScript definitions
-7. **Shared Components**: Client packages include filtering and validation utilities
+7. **Shared Components**: The Radarr and Sonarr client packages include filtering and validation utilities
 
 ### Key Architectural Decisions
 
@@ -95,7 +95,7 @@ The codebase follows a **layered architecture**:
 
 ### Type System
 
-- **Strict TypeScript**: Uses `exactOptionalPropertyTypes: true` - optional properties must be explicitly `| undefined` rather than using `?:`
+- **Strict TypeScript**: Uses `exactOptionalPropertyTypes: true` - an optional property (`?:`) cannot be set to `undefined` unless its type also includes `| undefined`
 - **Zod Validation**: All tool parameters use Zod schemas for runtime validation
 - **API Type Definitions**: Comprehensive interfaces for Radarr, Sonarr, TMDB, and Plex API responses in each package's `src/types.ts`
 
