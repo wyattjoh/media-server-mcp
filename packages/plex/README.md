@@ -17,7 +17,7 @@ A TypeScript client library for the Plex Media Server API, providing a clean and
 ## Installation
 
 ```bash
-deno add @wyattjoh/plex
+deno add jsr:@wyattjoh/plex
 ```
 
 ## Quick Start
@@ -29,7 +29,9 @@ import {
   getLibraries,
   getMetadata,
   getPlaybackHistory,
+  refreshLibrary,
   search,
+  SearchType,
   testConnection,
 } from "@wyattjoh/plex";
 
@@ -52,7 +54,9 @@ const accounts = await getAccounts(config);
 const libraries = await getLibraries(config);
 
 // Search across all libraries
-const searchResults = await search(config, "The Matrix", 10, ["movies"]);
+const searchResults = await search(config, "The Matrix", 10, [
+  SearchType.Movies,
+]);
 
 // Get detailed metadata
 const metadata = await getMetadata(config, "12345");
