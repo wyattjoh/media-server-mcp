@@ -16,7 +16,7 @@ A TypeScript client library for The Movie Database (TMDB) API, providing compreh
 ## Installation
 
 ```bash
-deno add @wyattjoh/tmdb
+deno add jsr:@wyattjoh/tmdb
 ```
 
 ## Quick Start
@@ -34,23 +34,19 @@ import {
 const config = createTMDBConfig("your-tmdb-api-key");
 
 // Search for movies
-const movies = await searchMovies(config, { query: "Inception" });
+const movies = await searchMovies(config, "Inception");
 
 // Get movie details
-const movie = await getMovieDetails(config, { movieId: 27205 });
+const movie = await getMovieDetails(config, 27205);
 
 // Discover movies with filters
 const discoveries = await discoverMovies(config, {
   with_genres: "28,12", // Action, Adventure
   primary_release_year: 2023,
-  vote_average_gte: 7.0,
 });
 
 // Get trending content
-const trending = await getTrending(config, {
-  mediaType: "movie",
-  timeWindow: "week",
-});
+const trending = await getTrending(config, "movie", "week");
 ```
 
 ## License
