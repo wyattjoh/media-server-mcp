@@ -110,7 +110,7 @@ This codebase **ALWAYS** follows a **functional architecture** approach rather t
 - **Async Patterns**: Functions that only call `makeRequest` without additional `await` should NOT be marked `async`
 - **Connection Testing**: Each client exports a `testConnection()` function that returns `{ success: boolean; error?: string }`
 
-**TMDB Client Specifics**: Uses direct TMDB API with `Authorization: Bearer {api_key}` header authentication and includes a pagination utility function `toPaginatedResponse()` for consistent result formatting.
+**TMDB Client Specifics**: Uses direct TMDB API with `Authorization: Bearer {api_key}` header authentication.
 
 **Plex Client Specifics**: Uses Plex API with `X-Plex-Token` header authentication for accessing media libraries, search functionality, and server capabilities.
 
