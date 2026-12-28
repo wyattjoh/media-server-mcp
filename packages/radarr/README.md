@@ -9,12 +9,11 @@ A TypeScript client library for the Radarr API, providing a clean and type-safe 
 - 🔍 Advanced filtering and sorting capabilities
 - ⚡ Functional programming approach (no classes)
 - 🛡️ Built-in validation error handling
-- 🔧 Configurable with environment variables
 
 ## Installation
 
 ```bash
-deno add @wyattjoh/radarr
+deno add jsr:@wyattjoh/radarr
 ```
 
 ## Quick Start
@@ -24,7 +23,7 @@ import {
   addMovie,
   createRadarrConfig,
   getMovies,
-  searchMovies,
+  searchMovie,
 } from "@wyattjoh/radarr";
 
 // Create configuration
@@ -34,13 +33,19 @@ const config = createRadarrConfig(
 );
 
 // Search for movies
-const searchResults = await searchMovies(config, { term: "Inception" });
+const searchResults = await searchMovie(config, "Inception");
+console.log(searchResults.data[0]?.title);
 
-// Get all movies with filtering
-const movies = await getMovies(config, {
-  filters: { hasFile: true },
-  sort: { field: "title", direction: "asc" },
-});
+// Get all movies with filtering and sorting. The second and third arguments
+// are the pagination limit and skip.
+const movies = await getMovies(
+  config,
+  undefined,
+  undefined,
+  { hasFile: true },
+  { field: "title", direction: "asc" },
+);
+console.log(movies.total, movies.data[0]?.title);
 
 // Add a movie
 await addMovie(config, {
@@ -50,6 +55,9 @@ await addMovie(config, {
   qualityProfileId: 1,
   rootFolderPath: "/movies",
   minimumAvailability: "released",
+  monitored: true,
+  tags: [],
+  searchForMovie: false,
 });
 ```
 
@@ -82,7 +90,7 @@ import {
   getMovieFiles,
 } from "@wyattjoh/radarr";
 
-const config = createRadarrConfig("http://localhost", "your-api-key");
+const config = createRadarrConfig("http://localhost:7878", "your-api-key");
 
 const files = await getMovieFiles(config, { movieIds: [1] });
 const file = await getMovieFile(config, files[0].id);
