@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.6.2](https://github.com/wyattjoh/media-server-mcp/compare/@wyattjoh/media-server-mcp-v2.6.1...@wyattjoh/media-server-mcp-v2.6.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* raise the Code Mode execution limit to 30 seconds ([#42](https://github.com/wyattjoh/media-server-mcp/issues/42)) ([096e56d](https://github.com/wyattjoh/media-server-mcp/commit/096e56d0a4a49b3902af4b4d76e6b7c051afbaed))
+
 ## [2.6.1](https://github.com/wyattjoh/media-server-mcp/compare/@wyattjoh/media-server-mcp-v2.6.0...@wyattjoh/media-server-mcp-v2.6.1) (2026-12-28)
 
 
