@@ -138,70 +138,7 @@ export interface SonarrEpisode {
     url: string;
     remoteUrl?: string;
   }>;
-  episodeFile?: {
-    id: number;
-    seriesId: number;
-    seasonNumber: number;
-    relativePath: string;
-    path: string;
-    size: number;
-    dateAdded: string;
-    sceneName?: string;
-    releaseGroup?: string;
-    quality: {
-      quality: {
-        id: number;
-        name: string;
-        source: string;
-        resolution: number;
-      };
-      revision: {
-        version: number;
-        real: number;
-        isRepack: boolean;
-      };
-    };
-    indexerFlags: number;
-    mediaInfo?: {
-      containerFormat?: string;
-      videoFormat?: string;
-      videoCodecID?: string;
-      videoCodecLibrary?: string;
-      videoBitrate?: number;
-      videoBitDepth?: number;
-      videoMultiViewCount?: number;
-      videoColourPrimaries?: string;
-      videoTransferCharacteristics?: string;
-      width?: number;
-      height?: number;
-      audioFormat?: string;
-      audioCodecID?: string;
-      audioCodecLibrary?: string;
-      audioAdditionalFeatures?: string;
-      audioBitrate?: number;
-      runTime?: string;
-      audioStreamCount?: number;
-      audioChannels?: number;
-      audioChannelPositions?: string;
-      audioChannelPositionsText?: string;
-      audioProfile?: string;
-      videoFps?: number;
-      audioLanguages?: string;
-      subtitles?: string;
-      scanType?: string;
-      schemaRevision?: number;
-    };
-    originalFilePath?: string;
-    qualityCutoffNotMet: boolean;
-    languages?: Array<{
-      id: number;
-      name: string;
-    }>;
-    customFormats?: Array<{
-      id: number;
-      name: string;
-    }>;
-  };
+  episodeFile?: SonarrEpisodeFile;
   grabbed?: boolean;
 }
 
