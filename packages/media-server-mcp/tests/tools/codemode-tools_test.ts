@@ -1504,7 +1504,7 @@ Deno.test("codemode execute kills an infinite-loop subprocess at its deadline", 
         "Code Mode request exceeds byte limit",
       );
     },
-    {}, // the real limit is what this test checks
+    { executionTimeoutMs: 1_000 }, // the real limit would take 30 seconds
   );
 });
 
@@ -1757,25 +1757,41 @@ Deno.test("codemode execute projects bounded metadata-heavy cross-service result
   }
 });
 
-Deno.test("codemode server accepts a longer internal execution timeout", async () => {
-  await withClient(
-    {
-      tmdbConfig: createTMDBConfig("test-key"),
-      isToolEnabled: codemodeFilter(),
-      isCodeMode: true,
-    },
-    async (client) => {
-      const response = await client.callTool({
-        name: "codemode_execute",
-        arguments: {
-          source:
-            `const end = Date.now() + ${CODEMODE_LIMITS.executionTimeoutMs}; while (Date.now() < end) {} return "done";`,
-        },
-      });
-      assertEquals(response.isError, undefined, JSON.stringify(response));
-      assertEquals(response.structuredContent, { result: "done" });
-    },
-  );
+Deno.test("codemode execute waits for a slow service within the real limit", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (_input, _init) => {
+    await new Promise((resolve) => setTimeout(resolve, 1_500));
+    return Response.json({
+      page: 1,
+      total_pages: 1,
+      total_results: 0,
+      results: [],
+    });
+  };
+  try {
+    await withClient(
+      {
+        tmdbConfig: createTMDBConfig("test-key"),
+        isToolEnabled: codemodeFilter(),
+        isCodeMode: true,
+      },
+      async (client) => {
+        const response = await client.callTool({
+          name: "codemode_execute",
+          arguments: {
+            source:
+              'const response = await tools.tmdb.searchMovies({ query: "Arrival" }); return { count: response.total_results };',
+            selectedTools: ["tmdb_search_movies"],
+          },
+        });
+        assertEquals(response.isError, undefined, JSON.stringify(response));
+        assertEquals(response.structuredContent, { result: { count: 0 } });
+      },
+      {}, // the real limit is what this test checks
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
 
 Deno.test("codemode executor bounds parallel native calls", async () => {
