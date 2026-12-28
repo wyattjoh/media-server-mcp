@@ -10,12 +10,11 @@ A TypeScript client library for the Sonarr API, providing a clean and type-safe 
 - ⚡ Functional programming approach (no classes)
 - 🛡️ Built-in validation error handling
 - 📅 Episode and season management
-- 🔧 Configurable with environment variables
 
 ## Installation
 
 ```bash
-deno add @wyattjoh/sonarr
+deno add jsr:@wyattjoh/sonarr
 ```
 
 ## Quick Start
@@ -35,13 +34,19 @@ const config = createSonarrConfig(
 );
 
 // Search for TV series
-const searchResults = await searchSeries(config, { term: "Breaking Bad" });
+const searchResults = await searchSeries(config, "Breaking Bad");
+console.log(searchResults.data[0]?.title);
 
-// Get all series with filtering
-const series = await getSeries(config, {
-  filters: { monitored: true },
-  sort: { field: "title", direction: "asc" },
-});
+// Get all series with filtering and sorting. The second and third arguments
+// are the pagination limit and skip.
+const series = await getSeries(
+  config,
+  undefined,
+  undefined,
+  { monitored: true },
+  { field: "title", direction: "asc" },
+);
+console.log(series.total, series.data[0]?.title);
 
 // Add a series
 await addSeries(config, {
@@ -53,6 +58,16 @@ await addSeries(config, {
     { seasonNumber: 1, monitored: true },
     { seasonNumber: 2, monitored: true },
   ],
+  languageProfileId: 1,
+  monitored: true,
+  seasonFolder: true,
+  seriesType: "standard",
+  tags: [],
+  addOptions: {
+    ignoreEpisodesWithFiles: false,
+    ignoreEpisodesWithoutFiles: false,
+    searchForMissingEpisodes: false,
+  },
 });
 ```
 
@@ -86,7 +101,7 @@ import {
   getEpisodeFiles,
 } from "@wyattjoh/sonarr";
 
-const config = createSonarrConfig("http://localhost", "your-api-key");
+const config = createSonarrConfig("http://localhost:8989", "your-api-key");
 
 const files = await getEpisodeFiles(config, { seriesId: 1 });
 const file = await getEpisodeFile(config, files[0].id);
