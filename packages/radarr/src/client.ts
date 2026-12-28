@@ -8,6 +8,7 @@ import type {
   RadarrMovieFilters,
   RadarrMovieSortField,
   RadarrPaginatedApiResponse,
+  RadarrParseResult,
   RadarrQualityProfile,
   RadarrQueueItem,
   RadarrQueueResponse,
@@ -162,6 +163,17 @@ export async function searchMovie(
     skip: startIndex,
     limit,
   };
+}
+
+// Parse a release title. Radarr answers a blank title with an empty response.
+export function parseTitle(
+  config: RadarrConfig,
+  title: string,
+): Promise<RadarrParseResult> {
+  return makeRequest<RadarrParseResult>(
+    config,
+    `/parse?title=${encodeURIComponent(title)}`,
+  );
 }
 
 // Get all movies

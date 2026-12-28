@@ -6,6 +6,7 @@ import type {
   SonarrHealth,
   SonarrHistoryRecord,
   SonarrPaginatedApiResponse,
+  SonarrParseResult,
   SonarrQualityProfile,
   SonarrQueueItem,
   SonarrQueueResponse,
@@ -165,6 +166,20 @@ export async function searchSeries(
     skip: startIndex,
     limit,
   };
+}
+
+// Parse a release title. When path is given, Sonarr parses the path instead.
+// Sonarr answers a blank title with an empty response.
+export function parseTitle(
+  config: SonarrConfig,
+  title: string,
+  path?: string,
+): Promise<SonarrParseResult> {
+  const pathParam = path ? `&path=${encodeURIComponent(path)}` : "";
+  return makeRequest<SonarrParseResult>(
+    config,
+    `/parse?title=${encodeURIComponent(title)}${pathParam}`,
+  );
 }
 
 // Get all series

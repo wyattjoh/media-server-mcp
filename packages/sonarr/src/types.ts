@@ -412,6 +412,75 @@ export interface SonarrSearchResult {
   };
 }
 
+// Release title as parsed by Sonarr
+export interface SonarrParsedEpisodeInfo {
+  releaseTitle?: string;
+  seriesTitle?: string;
+  seriesTitleInfo?: {
+    title?: string;
+    titleWithoutYear?: string;
+    year: number;
+    allTitles?: string[];
+  };
+  quality: {
+    quality: {
+      id: number;
+      name: string;
+      source: string;
+      resolution: number;
+    };
+    revision: {
+      version: number;
+      real: number;
+      isRepack: boolean;
+    };
+  };
+  seasonNumbers: number[];
+  // -1 when no season number was parsed
+  seasonNumber: number;
+  episodeNumbers: number[];
+  absoluteEpisodeNumbers: number[];
+  specialAbsoluteEpisodeNumbers: number[];
+  airDate?: string;
+  languages: Array<{ id: number; name: string }>;
+  fullSeason: boolean;
+  isPartialSeason: boolean;
+  isMultiSeason: boolean;
+  isSeasonExtra: boolean;
+  isSplitEpisode: boolean;
+  isMiniSeries: boolean;
+  special: boolean;
+  releaseGroup?: string;
+  releaseHash?: string;
+  seasonPart: number;
+  releaseTokens?: string;
+  dailyPart?: number;
+  isDaily: boolean;
+  isAbsoluteNumbering: boolean;
+  isPossibleSpecialEpisode: boolean;
+  isPossibleSceneSeasonSpecial: boolean;
+  releaseType:
+    | "unknown"
+    | "singleEpisode"
+    | "multiEpisode"
+    | "seasonPack"
+    | "multiSeasonPack";
+}
+
+// Result of GET /parse. Sonarr omits null fields.
+export interface SonarrParseResult {
+  id: number;
+  title: string;
+  // Absent when the title cannot be parsed
+  parsedEpisodeInfo?: SonarrParsedEpisodeInfo;
+  // Absent when no series in the library matches
+  series?: SonarrSeries;
+  episodes?: SonarrEpisode[];
+  languages?: Array<{ id: number; name: string }>;
+  customFormats?: Array<{ id: number; name: string }>;
+  customFormatScore: number;
+}
+
 export interface SonarrCalendarItem {
   seriesId: number;
   episodeFileId?: number;

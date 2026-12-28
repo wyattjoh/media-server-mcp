@@ -322,6 +322,51 @@ export interface RadarrSearchResult {
   folder?: string;
 }
 
+// Release title as parsed by Radarr
+export interface RadarrParsedMovieInfo {
+  movieTitles: string[];
+  movieTitle?: string;
+  primaryMovieTitle?: string;
+  originalTitle?: string;
+  releaseTitle?: string;
+  simpleReleaseTitle?: string;
+  quality: {
+    quality: {
+      id: number;
+      name: string;
+      source: string;
+      resolution: number;
+      modifier: string;
+    };
+    revision: {
+      version: number;
+      real: number;
+      isRepack: boolean;
+    };
+  };
+  languages: Array<{ id: number; name: string }>;
+  releaseGroup?: string;
+  releaseHash?: string;
+  edition?: string;
+  year: number;
+  imdbId?: string;
+  tmdbId: number;
+  hardcodedSubs?: string;
+}
+
+// Result of GET /parse. Radarr omits null fields.
+export interface RadarrParseResult {
+  id: number;
+  title: string;
+  // Absent when the title cannot be parsed
+  parsedMovieInfo?: RadarrParsedMovieInfo;
+  // Absent when no movie in the library matches
+  movie?: RadarrMovie;
+  languages?: Array<{ id: number; name: string }>;
+  customFormats?: Array<{ id: number; name: string }>;
+  customFormatScore: number;
+}
+
 export interface RadarrSystemStatus {
   version: string;
   buildTime: string;

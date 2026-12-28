@@ -7,6 +7,8 @@ export type {
   SonarrHealth,
   SonarrHistoryRecord,
   SonarrPaginatedApiResponse,
+  SonarrParsedEpisodeInfo,
+  SonarrParseResult,
   SonarrQualityProfile,
   SonarrQueueItem,
   SonarrQueueResponse,
